@@ -1,68 +1,98 @@
-# Heritage POS & Gestor de Licencias
+<p align="center">
+  <img src="frontend/public/logo.png" alt="Palomera POS" width="144">
+</p>
 
-![Sistema de Ventas](https://img.shields.io/badge/Estado-Activo-success) 
-![React](https://img.shields.io/badge/React-19.2-blue)
-![Electron](https://img.shields.io/badge/Electron-44.1-lightgrey)
+# Palomera POS
 
-Un sistema integral de Punto de Venta (POS) y Gestión de Licencias construido para ser escalable, robusto y rápido. Este repositorio utiliza una estructura tipo monorepo que contiene tanto la aplicación principal de punto de venta como una aplicación de escritorio dedicada para el control de las licencias.
+Punto de venta para comercios pequeños que necesitan cobrar y consultar su inventario incluso cuando se cae Internet. El catálogo es configurable y el sistema puede operar en un solo equipo o sincronizar ventas de varias sucursales con un nodo central.
 
-## 🚀 Estructura del Proyecto
+[Instalación local](#instalación-local) · [Docker](#docker-en-linux) · [Sucursal y nube](#sucursal-y-nube) · [Documentación](#documentación)
 
-El proyecto está dividido en dos componentes principales:
+## Funciones
 
-### 1. Heritage POS (`/PaginaWeb`)
-La aplicación principal de Punto de Venta que ofrece una interfaz súper completa y responsiva para el manejo de ventas e inventario.
+- Ventas en MXN, descuentos, devoluciones, tickets y reportes.
+- Catálogo e inventario por SKU, lector de códigos de barras y escaneo por cámara. La cámara requiere HTTPS al entrar desde otro dispositivo de la red.
+- Apertura de caja, entradas y salidas de efectivo, corte ciego por denominaciones y resumen para compartir por WhatsApp.
+- Pagos en efectivo y SPEI, registro manual de tarjeta e integración opcional con Mercado Pago Point Smart 2.
+- Portal de autofacturación CFDI 4.0 en `/facturar`, con timbrado mediante Facturapi.
+- Sincronización opcional de ventas y catálogo, API para tiendas externas y servidor MCP.
 
-- **Frontend:** React 19, Vite, Tailwind CSS, Zustand (Manejo de estados), React Router
-- **Aplicación de Escritorio:** Electron (despliegue multiplataforma)
-- **Componentes de Interfaz:** Recharts (analíticas y gráficas), Lucide React (íconos)
-- **Características:** Dashboard responsivo, registro de ventas, control total de inventario.
+## Instalación local
 
-### 2. Gestor de Licencias (`/Gestor de Licencias`)
-Una aplicación de escritorio de Control Maestro (Master Control) para administrar las licencias y el acceso al sistema.
+Necesitas Git y Node.js 24. Clona este repositorio y abre dos terminales en la carpeta recién creada.
 
-- **Framework:** Electron & Node.js
-- **Backend/API:** Express, Supabase (Autenticación/Base de Datos), SQLite3 (Base de datos local)
-- **Seguridad:** JSON Web Tokens (JWT)
-- **Características:** Autenticación de la aplicación, generación centralizada de licencias, control de accesos.
-
-## 🛠️ Requisitos Previos
-
-Asegúrate de tener instalado lo siguiente en tu equipo:
-- [Node.js](https://nodejs.org/) (se recomienda la versión v18 o superior)
-- [Git](https://git-scm.com/)
-
-## 📦 Instalación y Configuración
-
-Clona el repositorio a tu equipo:
-```bash
+```sh
 git clone https://github.com/AcornBraydz/Sistema-de-ventas.git
 cd Sistema-de-ventas
 ```
 
-### Correr Heritage POS
-Navega a la carpeta del POS, instala las dependencias y córrelo en modo de desarrollo:
-```bash
-cd PaginaWeb
-npm install
-npm run electron:dev
-```
-Para construir la versión final (build) de la aplicación:
-```bash
-npm run electron:build
+**Terminal 1 · Backend (puerto 4000)**
+
+```sh
+cd backend
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run dev
 ```
 
-### Correr el Gestor de Licencias
-Navega a la carpeta del Gestor de Licencias, instala las dependencias e inicia la aplicación:
-```bash
-cd "../Gestor de Licencias"
-npm install
-npm start
-```
-Para construir la versión final para producción:
-```bash
-npm run build
+**Terminal 2 · Frontend (puerto 1994)**
+
+```sh
+cd frontend
+npm ci
+npm run dev
 ```
 
-## 📄 Licencia
-Este proyecto es propietario. Todos los derechos reservados.
+Abre [http://localhost:1994](http://localhost:1994) y completa el asistente para crear el administrador y registrar la tienda. SQLite guarda los datos en `backend/data/pos.db`. El backend usa el puerto 4000 y el navegador accede a su API a través del frontend.
+
+El catálogo de demostración es opcional. Para cargarlo, ejecuta `node prisma/seed.js` desde `backend` después de aplicar las migraciones. Ajusta los precios, costos y existencias antes de operar.
+
+Si actualizas el código y Configuración muestra un error 500, ejecuta de nuevo `npx prisma generate` y `npx prisma migrate deploy` desde `backend` antes de reiniciar el servidor.
+
+## Docker en Linux
+
+En un equipo con Docker y Compose, clona el repositorio y ejecuta desde su raíz:
+
+```sh
+cp .env.example .env
+docker compose build
+docker compose up -d --pull never
+```
+
+Abre [http://localhost:1994](http://localhost:1994). El volumen `data` guarda SQLite. Para HTTPS en tu red, consulta el perfil `https` y la configuración de [Caddy](Caddyfile).
+
+Para incorporar cambios de este repositorio, vuelve a compilar las imágenes locales. El actualizador incluido usa el registro del proyecto original.
+
+## Sucursal y nube
+
+| Componente | Función |
+| --- | --- |
+| `store_local` | Caja con SQLite, operaciones sin conexión y envío de ventas cuando vuelve Internet |
+| `cloud_central` | API central para consolidar ventas, recibir confirmaciones de Point y servir el portal de autofacturación |
+| Supabase | Almacena ventas replicadas, partidas y confirmaciones de pago. Puede distribuir precios y catálogo por SKU |
+| SQLite central | Guarda los usuarios y la configuración del nodo central |
+
+La [guía de conexiones](SETUP_CONEXIONES.md) describe Railway, Supabase, Point y Facturapi. Usa [`.env.example`](.env.example) como referencia. Las credenciales se configuran en el servidor. El código fuente se distribuye sin las bases operativas de las tiendas.
+
+## Copias de seguridad
+
+Respalda la carpeta `backend/data` con el backend detenido, o usa la operación de respaldo de SQLite mientras está activo. En Docker respalda el volumen `data`. La carpeta de datos incluye la base, las imágenes de productos y archivos de configuración locales. Guarda los respaldos en un lugar privado.
+
+## Documentación
+
+- [Guía de conexiones y despliegue](SETUP_CONEXIONES.md)
+- [API externa y permisos de las claves](docs/API.md)
+- [Conectar una tienda en línea](docs/CUSTOM_STORE.md)
+- [Guía para agentes y MCP](prompts/AI_INTEGRATION_PROMPT.md)
+
+## Verificación
+
+| Carpeta | Comandos |
+| --- | --- |
+| `backend` | `npx prisma generate` y `node --test` |
+| `frontend` | `npm run build` |
+
+## Origen y licencia
+
+Palomera POS deriva de [NodeDR POS](https://github.com/Raktim94/nodedr-pos), creado por Raktim Ranjit y sus colaboradores. El código se distribuye bajo la [GNU AGPL v3](LICENSE).

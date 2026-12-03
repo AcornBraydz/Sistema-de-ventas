@@ -1,7 +1,15 @@
-node_modules/
-dist/
-dist-app/
-build/
-.env
-*.log
 .DS_Store
+.env
+
+# Built installers — published as GitHub Release assets, not committed
+# (an 80MB+ binary in git history bloats every future clone forever).
+/dist/
+/packaging/dist/
+
+# Local databases and SQLite sidecars
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3

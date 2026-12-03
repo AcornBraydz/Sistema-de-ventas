@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Palomera POS Logo">
+  <defs>
+    
+    <linearGradient id="rimGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E8254"/>
+      <stop offset="50%" stop-color="#176C45"/>
+      <stop offset="100%" stop-color="#0D432B"/>
+    </linearGradient>
+    <radialGradient id="creamBg" cx="42%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FFFBF0"/>
+      <stop offset="100%" stop-color="#FDECC8"/>
+    </radialGradient>
+    <linearGradient id="cupRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF3B2D"/>
+      <stop offset="55%" stop-color="#D92323"/>
+      <stop offset="100%" stop-color="#A61414"/>
+    </linearGradient>
+    <linearGradient id="cupCream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#F7E6C4"/>
+    </linearGradient>
+    <linearGradient id="cupShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2A0800" stop-opacity="0.20"/>
+      <stop offset="22%" stop-color="#2A0800" stop-opacity="0.00"/>
+      <stop offset="76%" stop-color="#2A0800" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="#2A0800" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <radialGradient id="kernelLight" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </radialGradient>
+    <radialGradient id="kernelWarm" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="55%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </radialGradient>
+    <radialGradient id="kernelDeep" cx="45%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="60%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </radialGradient>
+    <clipPath id="bucketClip">
+      <path d="M148 232 L364 232 L332 414 Q329 426 314 428 Q256 435 198 428 Q183 426 180 414 Z"/>
+    </clipPath>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#1E1108" flood-opacity="0.16"/>
+    </filter>
+
+  </defs>
+  <!-- Circular outer badge matching brand palette -->
+  <circle cx="256" cy="256" r="244" fill="url(#rimGreen)"/>
+  <circle cx="256" cy="256" r="224" fill="url(#creamBg)"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-opacity="0.45"/>
+  <!-- Slight upward centering inside badge -->
+  <g transform="translate(0, -10)">
+    
+  <g filter="url(#softShadow)">
+    <!-- Subtle golden pop sparkles -->
+    <path d="M106 164 L112 150 L118 164 L132 170 L118 176 L112 190 L106 176 L92 170 Z" fill="#F59E0B" opacity="0.9"/>
+    <path d="M402 152 L407 140 L412 152 L424 157 L412 162 L407 174 L402 162 L390 157 Z" fill="#F59E0B" opacity="0.9"/>
+    <circle cx="122" cy="128" r="6" fill="#FBBF24"/>
+    <circle cx="386" cy="196" r="5" fill="#FBBF24"/>
+
+    <!-- Back layer kernels (rich buttery gold) -->
+    <g stroke="#451A03" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Top-left back puff -->
+      <path d="M168 184 C144 182 134 156 150 138 C158 118 190 118 202 136 C214 148 208 178 188 184 Z" fill="url(#kernelDeep)"/>
+      <!-- Top-right back puff -->
+      <path d="M342 184 C366 182 376 156 360 138 C352 118 320 118 308 136 C296 148 302 178 322 184 Z" fill="url(#kernelDeep)"/>
+      <!-- Top crown back puff -->
+      <path d="M224 136 C218 108 242 88 266 94 C290 88 312 108 302 138 C294 154 234 154 224 136 Z" fill="url(#kernelWarm)"/>
+    </g>
+
+    <!-- Mid layer kernels -->
+    <g stroke="#451A03" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Far left spilling puff -->
+      <path d="M138 224 C118 214 120 184 142 178 C154 162 182 168 186 190 C196 206 176 232 154 228 Z" fill="url(#kernelWarm)"/>
+      <!-- Far right spilling puff -->
+      <path d="M374 224 C394 214 392 184 370 178 C358 162 330 168 326 190 C316 206 336 232 358 228 Z" fill="url(#kernelWarm)"/>
+      <!-- Upper-left hero puff -->
+      <path d="M180 176 C164 158 174 128 198 124 C214 106 244 114 246 138 C258 156 240 184 214 182 Z" fill="url(#kernelLight)"/>
+      <!-- Upper-right hero puff -->
+      <path d="M332 176 C348 158 338 128 314 124 C298 106 268 114 266 138 C254 156 272 184 298 182 Z" fill="url(#kernelLight)"/>
+    </g>
+
+    <!-- Foreground hero popcorn kernels resting on rim -->
+    <g stroke="#451A03" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Center crown puff -->
+      <path d="M222 182 C204 168 210 138 234 134 C246 114 276 116 284 138 C304 144 304 176 282 184 C264 192 240 192 222 182 Z" fill="url(#kernelLight)"/>
+      <!-- Front-left rim puff -->
+      <path d="M168 224 C150 212 154 182 178 176 C192 160 220 168 224 192 C230 212 206 234 184 228 Z" fill="url(#kernelLight)"/>
+      <!-- Front-right rim puff -->
+      <path d="M344 224 C362 212 358 182 334 176 C320 160 292 168 288 192 C282 212 306 234 328 228 Z" fill="url(#kernelLight)"/>
+      <!-- Front-center overlap puff -->
+      <path d="M214 224 C198 206 208 176 234 174 C248 158 274 162 280 182 C300 190 294 220 270 226 C250 232 230 232 214 224 Z" fill="url(#kernelWarm)"/>
+    </g>
+
+    <!-- Warm caramel kernel crease details -->
+    <g fill="none" stroke="#B45309" stroke-width="4" stroke-linecap="round" opacity="0.72">
+      <path d="M250 146 Q256 156 268 154"/>
+      <path d="M204 146 Q214 150 216 160"/>
+      <path d="M306 146 Q296 150 294 160"/>
+      <path d="M248 194 Q256 204 268 200"/>
+      <path d="M186 196 Q194 204 202 200"/>
+      <path d="M324 196 Q316 204 308 200"/>
+    </g>
+
+    <!-- Popcorn bucket body with crisp alternating stripes -->
+    <g clip-path="url(#bucketClip)">
+      <rect x="140" y="228" width="232" height="212" fill="url(#cupCream)"/>
+      <!-- 3 tapered crimson stripes aligned cleanly across the cup -->
+      <path d="M144 230 L189 230 L205 434 L172 434 Z" fill="url(#cupRed)"/>
+      <path d="M233 230 L279 230 L279 434 L233 434 Z" fill="url(#cupRed)"/>
+      <path d="M323 230 L368 230 L340 434 L307 434 Z" fill="url(#cupRed)"/>
+      <!-- Subtle cylindrical 3D shadow overlay -->
+      <rect x="140" y="228" width="232" height="212" fill="url(#cupShade)"/>
+      <!-- Soft vertical specular highlight on left-center -->
+      <path d="M206 232 L220 232 L224 430 L212 430 Z" fill="#FFFFFF" opacity="0.22"/>
+    </g>
+
+    <!-- Crisp outer outline for bucket -->
+    <path d="M148 232 L364 232 L332 414 Q329 426 314 428 Q256 435 198 428 Q183 426 180 414 Z"
+          fill="none" stroke="#451A03" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Golden-cream scalloped top collar / rim -->
+    <rect x="136" y="216" width="240" height="24" rx="12" fill="url(#goldRim)" stroke="#451A03" stroke-width="6.5"/>
+    <line x1="152" y1="223" x2="360" y2="223" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Emerald gourmet seal medallion on center stripe (subtle brand tie-in) -->
+    <circle cx="256" cy="332" r="24" fill="#176C45" stroke="#FFFDF7" stroke-width="4.5"/>
+    <path d="M256 316 L260.4 326.2 L271.4 327.4 L263 334.8 L265.2 345.6 L256 340 L246.8 345.6 L249 334.8 L240.6 327.4 L251.6 326.2 Z"
+          fill="#FDE047"/>
+  </g>
+
+  </g>
+</svg>
