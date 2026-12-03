@@ -1,5 +1,16 @@
 # Conectar sucursales al nodo central
 
+## Elige las conexiones de tu tienda
+
+| Si necesitas | Configura |
+| --- | --- |
+| Efectivo, registro SPEI, existencias, caja y tickets locales | Completa el asistente y carga el catálogo. Este flujo no pide claves de API. |
+| Tarjeta con Point | Vincula la terminal y el token de Mercado Pago. En modo central, configura también el webhook y su firma. |
+| Emitir CFDI | Configura la organización emisora en Facturapi, guarda la clave de pruebas o de producción y habilita CFDI. Los códigos SAT y los impuestos corresponden a los productos reales del comercio. |
+| Sucursales sincronizadas | Configura Supabase en el nodo central y un secreto de sincronización en los equipos autorizados. |
+
+En una instalación sin Docker, el backend lee `backend/.env`. En Docker Compose, usa el `.env` de la raíz. En Railway, agrega las variables directamente al servicio backend. Conserva las claves en el servidor.
+
 ## 1. Supabase
 
 1. Crea un proyecto Supabase. Ejecuta `supabase/schema.sql` y luego `supabase/seed.sql` desde SQL Editor.
@@ -20,7 +31,7 @@ Para consultar ventas por sucursal, activa el rol hub del nodo central en Config
 ## 3. Mercado Pago
 
 1. En Tus integraciones copia el Access Token de la aplicación Point a `MERCADOPAGO_ACCESS_TOKEN`. Pégalo en los backends que inician cobros y en el central, que verifica las notificaciones.
-2. Asocia la terminal a la caja de Mercado Pago. Obtén su ID y cambia su modo a `PDV` desde el panel o mediante `PATCH /terminals/v1/setup` en la API de terminales. Reinicia la Point y selecciona el dispositivo en Configuración → Pagos de la tienda. [Configuración de Point con Orders](https://www.mercadopago.com.mx/developers/es/docs/mp-point/resources/migrate-payment-intent-to-orders?scope=prod).
+2. Asocia la terminal a la caja de Mercado Pago. Para imprimir tickets personalizados desde la terminal, solicita la habilitación a Mercado Pago. Si la función no está habilitada, usa el ticket PDF o la impresora del navegador. [Impresión en Mercado Pago Point](https://www.mercadopago.com.mx/developers/es/docs/mp-point/configure-printings). Obtén su ID y cambia su modo a `PDV` desde el panel o mediante `PATCH /terminals/v1/setup` en la API de terminales. Reinicia la Point y selecciona el dispositivo en Configuración → Pagos de la tienda. [Configuración de Point con Orders](https://www.mercadopago.com.mx/developers/es/docs/mp-point/resources/migrate-payment-intent-to-orders?scope=prod).
 3. En Webhooks de la aplicación registra el origen público de Railway seguido de `/api/mercadopago/webhook`. Selecciona Orders y copia la firma secreta a `MERCADOPAGO_WEBHOOK_SECRET` en el backend central. Envía una notificación de prueba y verifica los logs de Railway. [Detalles de la aplicación](https://www.mercadopago.com.mx/developers/es/docs/mp-point/resources/application-details).
 
 ## 4. Caja local

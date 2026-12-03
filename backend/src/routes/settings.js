@@ -112,16 +112,18 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/settings — onboarding step 2, only once
-router.post('/', async (req, res) => {
-  const existing = await getSettings();
-  if (existing) {
-    return res.status(403).json({ error: 'Shop settings already configured; use PUT /api/settings' });
-  }
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid input', details: parsed.error.flatten() });
   }
-  const created = await prisma.shopSettings.create({ data: withSymbol(parsed.data) });
+  const created = await prisma.$transaction(async (tx) => {
+    if (await getSettings(tx)) return null;
+    return tx.shopSettings.create({ data: withSymbol(parsed.data) });
+  });
+  if (!created) {
+    return res.status(403).json({ error: 'Shop settings already configured; use PUT /api/settings' });
+  }
   res.status(201).json(clientView(created, true));
 });
 

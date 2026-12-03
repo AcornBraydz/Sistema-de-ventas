@@ -106,8 +106,7 @@ cd Sistema-de-ventas
 cd backend
 npm ci
 npx prisma generate
-npx prisma migrate deploy
-npm run dev
+npm start
 ```
 
 **Terminal 2 · Frontend (puerto 1994)**
@@ -115,14 +114,15 @@ npm run dev
 ```sh
 cd frontend
 npm ci
-npm run dev
+npm run build
+npm start
 ```
 
-Abre [http://localhost:1994](http://localhost:1994) y completa el asistente para crear el administrador y registrar la tienda. SQLite guarda los datos en `backend/data/pos.db`. El backend usa el puerto 4000 y el navegador accede a su API a través del frontend.
+Abre [http://localhost:1994](http://localhost:1994) y completa el asistente para crear el administrador y registrar la tienda. El backend prepara y migra `backend/data/pos.db` antes de aceptar ventas. Para configurar variables locales, copia `backend/.env.example` a `backend/.env` y vuelve a iniciar el backend. Si vas a modificar el código, usa `npm run dev` en cada terminal. El backend usa el puerto 4000 y el navegador accede a su API a través del frontend.
 
 El catálogo de demostración es opcional. Para cargarlo, ejecuta `node prisma/seed.js` desde `backend` después de aplicar las migraciones. Ajusta los precios, costos y existencias antes de operar.
 
-Si actualizas el código y Configuración muestra un error 500, ejecuta de nuevo `npx prisma generate` y `npx prisma migrate deploy` desde `backend` antes de reiniciar el servidor.
+Al actualizar, vuelve a instalar las dependencias, ejecuta `npx prisma generate` en el backend y vuelve a compilar el frontend. El siguiente `npm start` del backend aplica las migraciones pendientes.
 
 ## Docker en Linux
 
@@ -136,7 +136,7 @@ docker compose up -d --pull never
 
 Abre [http://localhost:1994](http://localhost:1994). El volumen `data` guarda SQLite. Para HTTPS en tu red, consulta el perfil `https` y la configuración de [Caddy](Caddyfile).
 
-Para incorporar cambios de este repositorio, vuelve a compilar las imágenes locales. El actualizador incluido usa el registro del proyecto original.
+Para incorporar cambios de este repositorio, vuelve a compilar las imágenes locales. El actualizador queda deshabilitado en la instalación por defecto.
 
 ## Sucursal y nube
 
@@ -148,6 +148,16 @@ Para incorporar cambios de este repositorio, vuelve a compilar las imágenes loc
 | SQLite central | Guarda los usuarios y la configuración del nodo central |
 
 La [guía de conexiones](SETUP_CONEXIONES.md) describe Railway, Supabase, Point y Facturapi. Usa [`.env.example`](.env.example) como referencia. Las credenciales se configuran en el servidor. El código fuente se distribuye sin las bases operativas de las tiendas.
+
+## Primera puesta en servicio
+
+1. Crea el administrador y registra la tienda desde el asistente inicial. Carga tu catálogo, existencias y precios, y comprueba los impuestos y claves SAT con el responsable fiscal de la tienda.
+2. Abre una caja y registra una venta de prueba en efectivo. Comprueba las existencias, el ticket PDF y el corte. El POS local funciona sin claves externas para este flujo.
+3. Si usarás tarjeta, guarda el token de Mercado Pago en **Configuración → Pagos**, vincula una Point Smart 2 en modo PDV y comprueba el cobro y su confirmación en tu cuenta de pruebas. Registra el webhook y su secreto en el nodo central cuando uses sincronización entre sucursales.
+4. Si ofrecerás CFDI, vincula Facturapi y habilita **Configuración → Facturación**. Prueba en el entorno de pruebas la emisión y la descarga de PDF y XML. Para clientes fuera de tu red, comprueba también que la URL pública de autofacturación abre desde otro dispositivo.
+5. Si usas accesorios, escanea una etiqueta real e imprime un ticket en cada equipo de caja. Si sincronizas sucursales, confirma que una venta registrada durante un corte de Internet llegue a la central al volver la conexión.
+
+[Campos y claves por integración](SETUP_CONEXIONES.md)
 
 ## Copias de seguridad
 

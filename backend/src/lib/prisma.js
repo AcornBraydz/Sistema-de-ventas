@@ -1,3 +1,4 @@
+const { databaseUrl } = require('../config/runtime');
 const { PrismaClient } = require('@prisma/client');
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3');
 
@@ -7,7 +8,7 @@ const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3');
 // prebuilt binaries for linux-musl (Alpine), so this needs no native
 // build toolchain in the Docker image.
 const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL || 'file:./data/pos.db',
+  url: databaseUrl,
 });
 
 const prisma = new PrismaClient({ adapter });

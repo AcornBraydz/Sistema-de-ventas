@@ -78,3 +78,34 @@ test('buildFacturapiPayload constructs valid CFDI 4.0 request body', () => {
   assert.equal(payload.items[0].product.tax_included, true);
   assert.deepEqual(payload.items[0].product.taxes, [{ type: 'IVA', rate: 0.16 }]);
 });
+
+test('CFDI preserves the receipt total when prices sent to Facturapi exclude IVA', () => {
+  const payload = buildFacturapiPayload({
+    invoice: {
+      invoiceNumber: 'INV-104',
+      paymentMethod: 'CASH',
+      totalAmount: 116,
+      items: [{ name: 'Artículo', quantity: 1, taxRate: 16, total: 116 }],
+    },
+    shop: { gstEnabled: true, cfdiTaxIncluded: false },
+    customer: { rfc: 'XAXX010101000', legalName: 'Cliente', zip: '06600', taxSystem: '616', use: 'S01' },
+  });
+  assert.equal(payload.items[0].product.price, 100);
+  assert.equal(payload.items[0].product.tax_included, false);
+  assert.deepEqual(payload.items[0].product.taxes, [{ type: 'IVA', rate: 0.16 }]);
+});
+
+test('CFDI distributes a rounding difference and loyalty discount across all lines', () => {
+  const payload = buildFacturapiPayload({
+    invoice: {
+      invoiceNumber: 'INV-105',
+      paymentMethod: 'CASH',
+      totalAmount: 9.89,
+      items: Array.from({ length: 3 }, () => ({ name: 'Artículo', quantity: 1, total: 3.33 })),
+    },
+    shop: { cfdiTaxIncluded: true },
+    customer: { rfc: 'XAXX010101000', legalName: 'Cliente', zip: '06600', taxSystem: '616', use: 'S01' },
+  });
+  const totalCents = payload.items.reduce((sum, item) => sum + Math.round(item.product.price * item.quantity * 100), 0);
+  assert.equal(totalCents, 989);
+});

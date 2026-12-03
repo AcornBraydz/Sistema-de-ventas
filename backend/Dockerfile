@@ -23,6 +23,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json prisma.config.js ./
 COPY prisma ./prisma
 COPY src ./src
+COPY scripts ./scripts
 RUN npx prisma generate
 
 # --- runtime stage: slim image ---
@@ -52,8 +53,9 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json /app/prisma.config.js ./
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/scripts ./scripts
 
 EXPOSE 4000
 
 # Run the installed Prisma CLI before accepting requests.
-CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && node src/server.js"]
+CMD ["sh", "-c", "node scripts/migrate.js && node src/server.js"]

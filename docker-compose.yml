@@ -27,6 +27,7 @@ services:
       SYNC_API_SECRET: "${SYNC_API_SECRET:-}"
       PUBLIC_PORTAL_URL: "${PUBLIC_PORTAL_URL:-}"
       MERCADOPAGO_ACCESS_TOKEN: "${MERCADOPAGO_ACCESS_TOKEN:-}"
+      FACTURAPI_API_KEY: "${FACTURAPI_API_KEY:-}"
       MERCADOPAGO_WEBHOOK_SECRET: "${MERCADOPAGO_WEBHOOK_SECRET:-}"
       # Both default to the local/offline setup and need no host changes.
       # For a VPS behind real HTTPS, set FRONTEND_ORIGIN to your public
@@ -47,7 +48,7 @@ services:
       # In-app updates (Settings > Updates): the backend asks the `updater`
       # container below to pull the latest images. Unset these two and the
       # Update button simply says this install can't update itself.
-      UPDATER_URL: "http://updater:8080"
+      UPDATER_URL: "${UPDATER_URL:-}"
       # 2 when Caddy (--profile https) or a Cloudflare Tunnel sits in front of the frontend.
       TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-1}"
       UPDATER_TOKEN: "${UPDATER_TOKEN:-nodedr-pos-updater}"
@@ -116,6 +117,7 @@ services:
   # internal network (no published port) instead of privilege handed to the
   # POS backend.
   updater:
+    profiles: [updater]
     build:
       context: ./updater
     image: ghcr.io/raktim94/nodedr-pos-updater:latest

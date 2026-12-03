@@ -9,6 +9,8 @@ const PW = 'correct-horse-battery';
 test.before(async () => {
   srv = await startServer(4177);
   admin = client(srv.base);
+  const anonymous = client(srv.base);
+  assert.equal((await anonymous.post('/api/settings', { shopName: 'Anonymous', address1: 'Test' })).status, 401);
   const reg = await admin.post('/api/auth/register', { name: 'Owner', email: 'o@example.com', password: PW });
   assert.equal(reg.status, 201, JSON.stringify(reg.data));
   const login = await admin.post('/api/auth/login', { email: 'o@example.com', password: PW });

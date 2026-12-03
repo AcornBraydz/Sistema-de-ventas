@@ -12,10 +12,10 @@
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
+    "start": "node scripts/migrate.js && node src/server.js",
+    "dev": "node scripts/migrate.js && node --watch src/server.js",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate deploy",
+    "prisma:migrate": "node scripts/migrate.js",
     "prisma:migrate:dev": "prisma migrate dev",
     "test": "node --test test/*.test.js"
   },

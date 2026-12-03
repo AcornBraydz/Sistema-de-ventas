@@ -98,7 +98,10 @@ app.use((req, res, next) => {
 
 app.get('/api/health', async (req, res) => {
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await Promise.all([
+      prisma.shopSettings.findFirst({ select: { mpDeviceId: true } }),
+      prisma.invoice.findFirst({ select: { syncId: true } }),
+    ]);
     if (env.APP_MODE === 'cloud_central') {
       if (!isConfigured()) throw new Error('Falta configurar Supabase');
       await require('./lib/supabase').sbFetch('branches?select=id&limit=1');

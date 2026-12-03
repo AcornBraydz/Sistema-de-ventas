@@ -405,17 +405,29 @@ function buildFacturapiPayload({ invoice, shop, customer, cardType }) {
     } catch {}
   }
   effectiveCardType = effectiveCardType || 'debit';
-  const sumLines = round2(invoice.items.reduce((s, it) => s + Number(it.total || 0), 0));
-  const netRatio = sumLines > 0 && invoice.loyaltyDiscount > 0 ? Math.max(0, invoice.totalAmount / sumLines) : 1;
-
+  // InvoiceItem.total includes tax and order discounts. Allocate the final
+  // receipt total by cumulative cents so rounding across lines never changes it.
+  const sumLines = invoice.items.reduce((sum, item) => sum + Math.round(Number(item.total) * 100), 0);
+  const ticketCents = Math.round(invoice.totalAmount * 100);
+  const taxIncluded = shop.cfdiTaxIncluded !== false;
+  if (!Number.isSafeInteger(sumLines) || !Number.isSafeInteger(ticketCents) || sumLines <= 0 || ticketCents <= 0) {
+    throw httpError('El ticket no tiene conceptos facturables.', 400);
+  }
+  let grossCents = 0;
+  let allocatedCents = 0;
   const items = invoice.items.map((it) => {
-    const qty = Number(it.quantity) || 1;
-    const lineTotal = round2(Number(it.total || 0) * netRatio);
-    const unitPrice = Math.round((lineTotal / qty + Number.EPSILON) * 1_000_000) / 1_000_000;
+    grossCents += Math.round(Number(it.total) * 100);
+    const nextAllocation = Math.round(ticketCents * (grossCents / sumLines));
+    const lineTotal = (nextAllocation - allocatedCents) / 100;
+    allocatedCents = nextAllocation;
+    const qty = Number(it.quantity);
     const hsn = String(it.product?.hsn || '').trim();
     const productKey = /^\d{8}$/.test(hsn) ? hsn : shop.cfdiDefaultProductKey || '50192100';
     const unitKey = UNIT_TO_SAT[String(it.unit || '').toUpperCase()] || shop.cfdiDefaultUnitKey || 'H87';
     const ratePct = Number(it.taxRate) > 0 ? Number(it.taxRate) : shop.gstEnabled ? 0 : Number(shop.cfdiDefaultTaxRate || 0);
+    const rate = Math.round((ratePct / 100 + Number.EPSILON) * 10000) / 10000;
+    const price = lineTotal / qty / (taxIncluded ? 1 : 1 + rate);
+    const unitPrice = Math.round((price + Number.EPSILON) * 1_000_000) / 1_000_000;
 
     return {
       quantity: qty,
@@ -424,8 +436,8 @@ function buildFacturapiPayload({ invoice, shop, customer, cardType }) {
         product_key: productKey,
         unit_key: unitKey,
         price: unitPrice,
-        tax_included: shop.cfdiTaxIncluded !== false,
-        taxes: [{ type: 'IVA', rate: Math.round((ratePct / 100 + Number.EPSILON) * 10000) / 10000 }],
+        tax_included: taxIncluded,
+        taxes: [{ type: 'IVA', rate }],
       },
     };
   });

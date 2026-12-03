@@ -1,3 +1,4 @@
+require('./runtime');
 const { z } = require('zod');
 
 const optional = (schema) => z.preprocess((value) => value === '' ? undefined : value, schema.optional());
