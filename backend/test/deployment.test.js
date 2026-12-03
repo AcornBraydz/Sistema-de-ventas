@@ -44,3 +44,16 @@ test('a card-terminal payment can pay for one bill only (unique index on Invoice
     srv.stop();
   }
 });
+
+test('concurrent first-run requests can create only one administrator', async () => {
+  const srv = await startServer(0);
+  try {
+    const requests = ['first@example.invalid', 'second@example.invalid'].map((email) =>
+      client(srv.base).post('/api/auth/register', { name: 'Admin', email, password: 'onboarding-test-password' })
+    );
+    const results = await Promise.all(requests);
+    assert.deepEqual(results.map(({ status }) => status).sort(), [201, 403]);
+  } finally {
+    srv.stop();
+  }
+});

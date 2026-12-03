@@ -24,7 +24,7 @@ En una instalación sin Docker, el backend lee `backend/.env`. En Docker Compose
 3. En el backend configura `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y un `SYNC_API_SECRET` aleatorio de al menos 32 caracteres. Usa el mismo secreto en las cajas autorizadas.
 4. En el frontend configura `BACKEND_URL` con el origen privado del backend y el puerto 4000. Next.js incorpora ese origen durante el build. Publica solo el frontend y copia su dirección HTTPS a `FRONTEND_ORIGIN` y `PUBLIC_PORTAL_URL` del backend.
 5. En ambos servicios configura `/api/health` como healthcheck. `railway.json` documenta este ajuste para servicios existentes con Config as Code. Para un servicio nuevo usa el panel o Infrastructure as Code. [Healthchecks](https://docs.railway.com/deployments/healthchecks) · [Config as Code](https://docs.railway.com/config-as-code).
-6. Completa el alta inicial del administrador y la tienda en el frontend. Configura la tienda en MXN. Habilita CFDI en Configuración → Facturapi y agrega `FACTURAPI_API_KEY` al backend. Empieza con una clave de prueba. [Facturapi](https://docs.facturapi.io/api-es/).
+6. Completa el alta inicial del administrador y la tienda en el frontend con el acceso restringido a tu equipo. Abre el acceso público al terminar el asistente. Configura la tienda en MXN. Habilita CFDI en Configuración → Facturapi y agrega `FACTURAPI_API_KEY` al backend. Empieza con una clave de prueba. [Facturapi](https://docs.facturapi.io/api-es/).
 
 Para consultar ventas por sucursal, activa el rol hub del nodo central en Configuración → Sincronización y registra los mismos códigos de sucursal en el panel. Configura `TZ=America/Mexico_City` en Railway para agrupar ventas por día local.
 

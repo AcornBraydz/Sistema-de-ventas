@@ -86,9 +86,11 @@ router.post('/register', async (req, res) => {
   const { name, email, password } = parsed.data;
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await prisma.user.create({
-    data: { name, email, password: passwordHash, role: 'admin' },
+  const user = await prisma.$transaction(async (tx) => {
+    if (await tx.user.count()) return null;
+    return tx.user.create({ data: { name, email, password: passwordHash, role: 'admin' } });
   });
+  if (!user) return res.status(403).json({ error: 'Ya existe una cuenta de administrador' });
 
   const token = issueToken(user);
   setSessionCookie(res, token);
