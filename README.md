@@ -31,7 +31,7 @@ Las cifras siguientes son una **referencia para dimensionar el equipo**, sin un 
 | --- | --- | --- |
 | Procesador | Intel Core i3 de 8.ª generación (por ejemplo, i3-8100) o AMD Ryzen 3 serie 3000 (por ejemplo, 3200G), o equivalente superior | Intel Core i5 de 12.ª generación (por ejemplo, i5-12400) o AMD Ryzen 5 serie 5000 (por ejemplo, 5600G), o equivalente superior |
 | Memoria | 8 GB de RAM | 16 GB de RAM recomendados |
-| Almacenamiento | SSD con 10 GB libres para código, dependencias y datos iniciales | 20 GB libres o más para imágenes de contenedor, compilaciones y datos |
+| Almacenamiento | **SSD obligatorio**, con 10 GB libres para código, dependencias y datos iniciales | **SSD obligatorio**, con 20 GB libres o más para imágenes de contenedor, compilaciones y datos |
 | Sistema y software | Windows 11 o Linux de 64 bits compatible con Node.js 24, Git y un navegador actualizado | Docker Engine y Compose en Linux para la instalación descrita abajo |
 | Red | Wi-Fi o Ethernet si hay otros dispositivos de caja | Ethernet en el equipo servidor para una conexión local más estable |
 
