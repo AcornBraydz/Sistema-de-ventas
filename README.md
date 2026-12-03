@@ -1,21 +1,32 @@
 <p align="center">
-  <img src="frontend/public/logo.png" alt="Palomera POS" width="144">
+  <img src="docs/assets/comercio-esencial-pos.png" alt="Logo de Comercio Esencial POS, una tienda de esquina con toldo verde y blanco" width="144">
 </p>
 
-# Palomera POS
+# Comercio Esencial POS
 
-Punto de venta para comercios pequeños que necesitan cobrar y consultar su inventario incluso cuando se cae Internet. El catálogo es configurable y el sistema puede operar en un solo equipo o sincronizar ventas de varias sucursales con un nodo central.
+Punto de venta e inventario para pequeños comercios, desde tiendas de abarrotes y papelerías hasta panaderías y negocios especializados. Permite cobrar y consultar existencias sin Internet. El catálogo es configurable y el sistema puede operar en un solo equipo o sincronizar ventas de varias sucursales con un nodo central.
 
-[Instalación local](#instalación-local) · [Docker](#docker-en-linux) · [Sucursal y nube](#sucursal-y-nube) · [Documentación](#documentación)
+[Métodos de pago](#métodos-de-pago) · [Instalación local](#instalación-local) · [Docker](#docker-en-linux) · [Sucursal y nube](#sucursal-y-nube) · [Documentación](#documentación)
 
 ## Funciones
 
 - Ventas en MXN, descuentos, devoluciones, tickets y reportes.
 - Catálogo e inventario por SKU, lector de códigos de barras y escaneo por cámara. La cámara requiere HTTPS al entrar desde otro dispositivo de la red.
 - Apertura de caja, entradas y salidas de efectivo, corte ciego por denominaciones y resumen para compartir por WhatsApp.
-- Pagos en efectivo y SPEI, registro manual de tarjeta e integración opcional con Mercado Pago Point Smart 2.
 - Portal de autofacturación CFDI 4.0 en `/facturar`, con timbrado mediante Facturapi.
 - Sincronización opcional de ventas y catálogo, API para tiendas externas y servidor MCP.
+
+## Métodos de pago
+
+La configuración de cobro con terminal que se describe en esta guía usa únicamente **Mercado Pago Point Smart 2**. En caja puedes elegir entre tres métodos de pago:
+
+| Método | Cómo se registra |
+| --- | --- |
+| **Efectivo** | Ingresa el monto recibido. El POS calcula el cambio y registra la venta directamente en caja. |
+| **Transferencia SPEI** | Registra el pago y su referencia bancaria. Verifica el abono en tu banco antes de entregar la compra. |
+| **Tarjeta** | Envía el cobro a la terminal Mercado Pago Point Smart 2 vinculada. También puedes registrar manualmente un pago ya realizado. |
+
+El efectivo y las transferencias se registran en el POS sin pasar por Mercado Pago.
 
 ## Instalación local
 
@@ -95,4 +106,4 @@ Respalda la carpeta `backend/data` con el backend detenido, o usa la operación 
 
 ## Origen y licencia
 
-Palomera POS deriva de [NodeDR POS](https://github.com/Raktim94/nodedr-pos), creado por Raktim Ranjit y sus colaboradores. El código se distribuye bajo la [GNU AGPL v3](LICENSE).
+Comercio Esencial POS deriva de [NodeDR POS](https://github.com/Raktim94/nodedr-pos), creado por Raktim Ranjit y sus colaboradores. El código se distribuye bajo la [GNU AGPL v3](LICENSE).
