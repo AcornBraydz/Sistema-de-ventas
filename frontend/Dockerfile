@@ -17,6 +17,8 @@ COPY . .
 # network; the browser never sees this value.
 ARG BACKEND_URL=http://backend:4000
 ENV BACKEND_URL=$BACKEND_URL
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:1994
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build

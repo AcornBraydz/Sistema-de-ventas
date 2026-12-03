@@ -1,4 +1,6 @@
 const express = require('express');
+const { createHash, timingSafeEqual } = require('node:crypto');
+const { env } = require('../config/env');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
@@ -38,10 +40,14 @@ const loginAccountLimiter = rateLimit({
   message: { error: 'Demasiados intentos de inicio de sesión. Intenta más tarde.' },
 });
 
+const setupTokenRequired = env.APP_MODE === 'cloud_central' || Boolean(env.POS_SETUP_TOKEN);
+const digest = (value) => createHash('sha256').update(value).digest();
+
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().toLowerCase().email().max(200),
   password: z.string().min(8).max(200),
+  setupToken: z.string().trim().max(200).optional(),
 });
 
 const loginSchema = z.object({
@@ -69,6 +75,7 @@ router.get('/status', async (req, res) => {
     onboarded: adminCount > 0,
     hasAccount: adminCount > 0,
     hasShop: settingsCount > 0,
+    setupTokenRequired: adminCount === 0 && setupTokenRequired,
   });
 });
 
@@ -83,7 +90,15 @@ router.post('/register', async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({ error: 'Datos inválidos', details: parsed.error.flatten() });
   }
-  const { name, email, password } = parsed.data;
+  const { name, email, password, setupToken = '' } = parsed.data;
+  if (setupTokenRequired) {
+    if (!env.POS_SETUP_TOKEN) {
+      return res.status(503).json({ error: 'Configura POS_SETUP_TOKEN en el servidor para habilitar el alta inicial.' });
+    }
+    if (!timingSafeEqual(digest(setupToken), digest(env.POS_SETUP_TOKEN))) {
+      return res.status(403).json({ error: 'El código de instalación es incorrecto.' });
+    }
+  }
 
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.$transaction(async (tx) => {

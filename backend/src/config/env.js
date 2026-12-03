@@ -10,6 +10,7 @@ const env = z.object({
   CLOUD_SYNC_CATALOG: optional(z.enum(['true', 'false'])),
   INVOICE_CODE_PREFIX: optional(z.string().regex(/^[A-Z]{2,8}$/)),
   CLOUD_SYNC_URL: optional(httpsUrl),
+  POS_SETUP_TOKEN: optional(z.string().trim().min(32).max(200)),
   SYNC_API_SECRET: optional(z.string().min(32)),
   PUBLIC_PORTAL_URL: optional(httpsUrl),
   MERCADOPAGO_ACCESS_TOKEN: optional(z.string().min(1)),

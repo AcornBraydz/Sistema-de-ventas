@@ -48,7 +48,7 @@ async function sbFetch(path, { method = 'GET', body = undefined, prefer = null, 
 
   const headers = {
     apikey: key,
-    Authorization: `Bearer ${key}`,
+    ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }),
     'Content-Type': 'application/json',
   };
   if (prefer) headers.Prefer = prefer;

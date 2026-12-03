@@ -57,3 +57,21 @@ test('concurrent first-run requests can create only one administrator', async ()
     srv.stop();
   }
 });
+
+test('configured setup code is required to create the first administrator', async () => {
+  const setupToken = 'setup-token-only-for-automated-tests';
+  const srv = await startServer(0, { POS_SETUP_TOKEN: setupToken });
+  try {
+    const onboarding = client(srv.base);
+    const account = { name: 'Owner', email: 'setup@example.invalid', password: 'onboarding-test-password' };
+    assert.equal((await onboarding.get('/api/auth/status')).data.setupTokenRequired, true);
+    assert.equal((await onboarding.post('/api/auth/register', account)).status, 403);
+    assert.equal((await onboarding.post('/api/auth/register', { ...account, setupToken: 'incorrect' })).status, 403);
+    const registered = await onboarding.post('/api/auth/register', { ...account, setupToken });
+    assert.equal(registered.status, 201);
+    assert.equal(registered.data.setupToken, undefined);
+    assert.equal((await onboarding.get('/api/auth/status')).data.setupTokenRequired, false);
+  } finally {
+    srv.stop();
+  }
+});

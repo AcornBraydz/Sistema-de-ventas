@@ -70,7 +70,7 @@ views.get('/overview', async (req, res) => {
     for (const row of replicated) {
       const branch = byCode.get(row.branch_code);
       if (branch && replicatedBranches.has(branch.id)) {
-        days.push({ branchId: branch.id, day: row.day, revenue: Number(row.revenue), count: Number(row.count), cost: 0 });
+        days.push({ branchId: branch.id, day: row.day.slice(0, 10), revenue: Number(row.revenue), count: Number(row.count), cost: 0 });
       }
     }
   }

@@ -119,7 +119,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
   }
   const created = await prisma.$transaction(async (tx) => {
     if (await getSettings(tx)) return null;
-    return tx.shopSettings.create({ data: withSymbol(parsed.data) });
+    return tx.shopSettings.create({
+      data: {
+        ...withSymbol(parsed.data),
+        ...(env.APP_MODE === 'cloud_central' && { syncRole: 'hub' }),
+      },
+    });
   });
   if (!created) {
     return res.status(403).json({ error: 'Shop settings already configured; use PUT /api/settings' });

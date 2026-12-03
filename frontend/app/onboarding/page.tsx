@@ -19,7 +19,7 @@ import { useCurrencies } from "@/hooks/useShopSettings";
 import { api, ApiError } from "@/lib/api";
 import { MEXICO_STATES } from "@/lib/masters";
 
-type AccountForm = { name: string; email: string; password: string };
+type AccountForm = { name: string; email: string; password: string; setupToken?: string };
 type ShopForm = {
   shopName: string;
   address1: string;
@@ -41,14 +41,16 @@ export default function OnboardingPage() {
   const { data: currencies } = useCurrencies();
   const [step, setStep] = useState(0);
   const [hasAccount, setHasAccount] = useState(false);
+  const [setupTokenRequired, setSetupTokenRequired] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     api
-      .get<{ hasAccount?: boolean; hasShop?: boolean }>("/auth/status")
+      .get<{ hasAccount?: boolean; hasShop?: boolean; setupTokenRequired?: boolean }>("/auth/status")
       .then((s) => {
         if (cancelled) return;
+        setSetupTokenRequired(Boolean(s.setupTokenRequired));
         if (s.hasAccount && s.hasShop === false) {
           setHasAccount(true);
           setStep(1);
@@ -68,6 +70,7 @@ export default function OnboardingPage() {
         name: z.string().trim().min(1, t("onboarding.errNameRequired")),
         email: z.string().trim().toLowerCase().email(t("onboarding.errEmailInvalid")),
         password: z.string().min(8, t("onboarding.errPasswordLength")),
+        setupToken: z.string().trim().max(200).optional(),
       }),
     [t]
   );
@@ -103,6 +106,7 @@ export default function OnboardingPage() {
     setServerError(null);
     try {
       await api.post("/auth/register", values);
+      accountForm.reset();
       setStep(1);
     } catch (err) {
       setServerError(err instanceof ApiError ? err.message : t("onboarding.errAccount"));
@@ -177,6 +181,15 @@ export default function OnboardingPage() {
               {...accountForm.register("password")}
             />
             <p className="-mt-2 text-xs text-foreground/50">{t("onboarding.noForgot")}</p>
+            {setupTokenRequired && (
+              <Field
+                label={t("onboarding.setupToken")}
+                type="password"
+                autoComplete="off"
+                maxLength={200}
+                {...accountForm.register("setupToken")}
+              />
+            )}
             {serverError && <p role="alert" className="text-sm text-danger">{serverError}</p>}
             <Button type="submit" disabled={accountForm.formState.isSubmitting} className="mt-2 w-full">
               {t("onboarding.continue")}

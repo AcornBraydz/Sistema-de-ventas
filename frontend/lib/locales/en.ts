@@ -49,6 +49,7 @@ export const en = {
   "onboarding.yourName": "Your name",
   "onboarding.email": "Email",
   "onboarding.password": "Password",
+  "onboarding.setupToken": "Setup code",
   "onboarding.noForgot": "There's no \u201cforgot password\u201d for this account — it lives only on this machine. Write it down or save it in a password manager.",
   "onboarding.continue": "Continue",
   "onboarding.back": "Back",

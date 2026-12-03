@@ -6,7 +6,7 @@
 
 Punto de venta e inventario para pequeños comercios, desde tiendas de abarrotes y papelerías hasta panaderías y negocios especializados. Permite cobrar y consultar existencias sin Internet. El catálogo es configurable y el sistema puede operar en un solo equipo o sincronizar ventas de varias sucursales con un nodo central.
 
-[Qué puedes hacer](#qué-puedes-hacer) · [Requisitos de la PC](#requisitos-de-la-pc) · [Hardware de caja](#hardware-de-caja) · [Métodos de pago](#métodos-de-pago) · [Tickets y facturas](#tickets-y-facturas-cfdi-40) · [Instalación](#instalación-local)
+[Qué puedes hacer](#qué-puedes-hacer) · [Requisitos de la PC](#requisitos-de-la-pc) · [Hardware de caja](#hardware-de-caja) · [Métodos de pago](#métodos-de-pago) · [Tickets y facturas](#tickets-y-facturas-cfdi-40) · [Instalación](#instalación-local) · [Infraestructura](#infraestructura)
 
 ## Qué puedes hacer
 
@@ -138,16 +138,39 @@ Abre [http://localhost:1994](http://localhost:1994). El volumen `data` guarda SQ
 
 Para incorporar cambios de este repositorio, vuelve a compilar las imágenes locales. El actualizador queda deshabilitado en la instalación por defecto.
 
-## Sucursal y nube
+## Infraestructura
 
-| Componente | Función |
+**Railway aloja la aplicación. Supabase es la base principal del consolidado en la nube. SQLite permite que cada sucursal venda aunque se caiga Internet.**
+
+```mermaid
+flowchart LR
+    Caja["Caja de sucursal"] --> Local["SQLite local"]
+    Local -->|"Ventas pendientes por HTTPS"| Web["Railway · Frontend público HTTPS"]
+    Cliente["Cliente / administrador"] --> Web
+    MercadoPago["Mercado Pago · Webhook"] --> Web
+    Web -->|"Red privada"| Api["Railway · Backend central"]
+    Api --> Supabase["Supabase · PostgreSQL central"]
+    Api --> Volumen["Volumen Railway · SQLite central"]
+    Api --> Facturapi["Facturapi · CFDI"]
+```
+
+| Componente | Qué ejecuta o guarda |
 | --- | --- |
-| `store_local` | Caja con SQLite, operaciones sin conexión y envío de ventas cuando vuelve Internet |
-| `cloud_central` | API central para consolidar ventas, recibir confirmaciones de Point y servir el portal de autofacturación |
-| Supabase | Almacena ventas replicadas, partidas y confirmaciones de pago. Puede distribuir precios y catálogo por SKU |
-| SQLite central | Guarda los usuarios y la configuración del nodo central |
+| **Railway · frontend** | Sirve el panel, la interfaz del POS y el portal `/facturar`. Publica HTTPS y reenvía `/api/*` y `/mcp` al backend por la red privada. |
+| **Railway · backend** | Ejecuta Express en modo `cloud_central`. Recibe las ventas de las cajas, valida webhooks de Mercado Pago y solicita el timbrado a Facturapi. |
+| **Supabase · PostgreSQL** | Guarda las ventas y partidas replicadas, las confirmaciones de Point y los CFDI de ventas replicadas. El catálogo central opcional distribuye productos y precios por SKU. |
+| **SQLite local por sucursal** | Guarda las operaciones de caja, clientes, usuarios, inventario, turnos y ventas de la sucursal. La caja puede seguir cobrando y reintenta enviar ventas al recuperar Internet. |
+| **SQLite central en el volumen de Railway** | Guarda usuarios, configuración y datos operativos del nodo central. Los usuarios, turnos, existencias y pedidos de las cajas se administran en la instalación correspondiente. |
+| **Mercado Pago y Facturapi** | Point Smart 2 procesa tarjeta. Facturapi emite CFDI. Las claves permanecen en el backend. |
 
-La [guía de conexiones](SETUP_CONEXIONES.md) describe Railway, Supabase, Point y Facturapi. Usa [`.env.example`](.env.example) como referencia. Las credenciales se configuran en el servidor. El código fuente se distribuye sin las bases operativas de las tiendas.
+### Desplegar en Railway
+
+1. Conecta este repositorio a un proyecto vacío de Railway y prepara el esquema de Supabase.
+2. Configura la URL y la clave privada de Supabase, el secreto de sincronización y el código de alta inicial como variables de Railway.
+3. Aplica [`.railway/railway.ts`](.railway/railway.ts) para crear los dos servicios y el volumen. Publica solo el frontend y completa el alta con el código de instalación.
+4. Configura las claves de Mercado Pago y Facturapi si usas esos servicios. Conecta cada caja al dominio HTTPS de la central y verifica una venta de prueba.
+
+Consulta la [guía de despliegue en Railway](SETUP_CONEXIONES.md#2-railway) para los comandos, las variables y la verificación. Respalda Supabase y los volúmenes SQLite según el tipo de datos que conserva cada uno.
 
 ## Primera puesta en servicio
 

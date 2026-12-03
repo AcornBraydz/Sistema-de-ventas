@@ -51,6 +51,7 @@ export const es: Record<TranslationKey, string> = {
   "onboarding.yourName": "Tu nombre",
   "onboarding.email": "Correo electrónico",
   "onboarding.password": "Contraseña",
+  "onboarding.setupToken": "Código de instalación",
   "onboarding.noForgot": "Esta cuenta no tiene “recuperar contraseña” — vive únicamente en este equipo. Anótala o guárdala en un gestor de contraseñas.",
   "onboarding.continue": "Continuar",
   "onboarding.back": "Atrás",
